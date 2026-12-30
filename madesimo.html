@@ -34,7 +34,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tondo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bLista{top:14px}#bInfo{top:78px}#bCentra{bottom:14px}#bCentra.on{color:var(--blu)}
 #tocco{position:absolute;left:14px;right:80px;bottom:14px;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 2px 10px #14202b33;font-size:16px;line-height:1.3}
-#tocco b{display:block;font-size:18px}#tocco p{margin:2px 0 0}
+#tocco b{display:block;font-size:18px}#tocco p{margin:2px 0 0}#tocco .vedi{width:100%;min-height:44px;margin-top:8px;border-radius:11px;background:var(--neve)}
 .st{display:inline-block;border-radius:7px;padding:1px 9px;font-weight:700;font-size:15px;white-space:nowrap}
 .st.si{background:#d9f2e0;color:#0b5a2a}.st.no{background:#ffdcdf;color:#9a0a1c}.st.bo{background:#e4e9ed;color:#43525e}
 #lista{position:fixed;inset:0;background:#fff;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}
@@ -433,6 +433,19 @@ const c=$('c'),ctx=c.getContext('2d');let W=0,H=0,segui=false,scelta=null;
 const V={x:0,y:0,s:.12}; // centro in metri, scala px/m
 const scr=([x,y])=>[W/2+(x-V.x)*V.s,H/2-(y-V.y)*V.s];
 function inquadra(){V.x=-10;V.y=-5;V.s=Math.min(W/2750,H/3250)}
+const tratti=w=>w.ids.length?piste.filter(o=>o.ids.some(i=>w.ids.includes(i))):piste.filter(o=>o.nome===w.nome);
+const impiantiDi=o=>{if(!o)return[];const n=o.imp||salite(o);return impianti.filter(f=>n.includes(f.breve))};
+// punto e direzione a distanza r lungo una linea
+function lungo(p,r){for(let i=1;;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],d=Math.hypot(dx,dy);if(r<=d||i===p.length-1){const t=Math.min(1,r/(d||1));return[p[i-1][0]+dx*t,p[i-1][1]+dy*t,Math.atan2(dy,dx)]}r-=d}}
+// riquadro di pista e impianti, lasciando libero lo spazio della scheda in basso
+const puntiScelta=o=>[...(o.p?tratti(o):[]),...impiantiDi(o)].flatMap(w=>w.p);
+const sottoScheda=()=>$('tocco').hidden?0:$('tocco').offsetHeight+14;
+function inquadraScelta(){
+  const q=puntiScelta(scelta),x=q.map(a=>a[0]),y=q.map(a=>a[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y),b=sottoScheda();
+  V.s=Math.max(.06,Math.min(1.1,(W-140)/(x1-x0||1),(H-b-90)/(y1-y0||1)));
+  V.x=(x0+x1)/2+25/V.s;V.y=(y0+y1)/2-(b-20)/2/V.s;imposta(false);
+}
+const tuttaVisibile=()=>puntiScelta(scelta).every(q=>{const[a,b]=scr(q);return a>0&&a<W&&b>0&&b<H-sottoScheda()});
 function linea(p){ctx.beginPath();p.forEach((q,i)=>{const[a,b]=scr(q);i?ctx.lineTo(a,b):ctx.moveTo(a,b)})}
 function meta(p){let r=lung(p)/2;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(r<=d){const t=r/(d||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]}r-=d}return p[0]}
 const F='ui-rounded,system-ui,-apple-system,sans-serif';
@@ -448,9 +461,27 @@ function dis(){
   ctx.strokeStyle='#fff';ctx.lineWidth=g+4;for(const w of ord){linea(w.p);ctx.stroke()}
   for(const w of ord){linea(w.p);const ch=stato(w)===0;ctx.globalAlpha=ch?.42:1;ctx.strokeStyle=COL[w.k].hex;ctx.lineWidth=w.k==='f'||ch?g*.65:g;ctx.setLineDash(w.k==='f'?[g*1.6,g*1.5]:ch?[g*.9,g*1.3]:[]);ctx.stroke()}ctx.globalAlpha=1;
   ctx.setLineDash([]);
-  const ev=scelta?(scelta.p?scelta:null):(attivo&&!S.lift&&S.cur);
-  if(ev){linea(ev.p);ctx.strokeStyle='#ffb300';ctx.lineWidth=g+9;ctx.stroke();linea(ev.p);ctx.strokeStyle=COL[ev.k].hex;ctx.lineWidth=g;ctx.stroke()}
+  // pista selezionata (o quella dove sei) evidenziata per intero, tratti comuni compresi
+  const ev=scelta?(scelta.p?scelta:null):(attivo&&!S.lift&&S.cur),sel=ev?tratti(ev):[];
+  if(sel.length){
+    ctx.strokeStyle='#ffb300';ctx.lineWidth=g+9;for(const w of sel){linea(w.p);ctx.stroke()}
+    for(const w of sel){linea(w.p);ctx.strokeStyle=COL[w.k].hex;ctx.lineWidth=g;ctx.setLineDash(stato(w)===0?[g*.9,g*1.6]:[]);ctx.stroke()}
+    ctx.setLineDash([]);
+  }
   for(const f of impianti){linea(f.p);ctx.strokeStyle='#5d6e7b';ctx.lineWidth=S.lift===f?4:1.6;ctx.setLineDash(statoImp(f.breve)===0?[3,5]:[]);ctx.stroke();ctx.setLineDash([]);for(const e of[f.p[0],f.p[f.p.length-1]]){const[a,b]=scr(e);ctx.fillStyle='#5d6e7b';ctx.fillRect(a-3.5,b-3.5,7,7)}}
+  // impianti per arrivare alla pista (o che partono dal punto scelto), con le frecce in salita
+  const su=impiantiDi(scelta);
+  for(const f of su){
+    const ch=statoImp(f.breve)===0,col=ch?'#9a0a1c':'#14202b';
+    linea(f.p);ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.stroke();
+    linea(f.p);ctx.strokeStyle=col;ctx.lineWidth=4.5;ctx.setLineDash(ch?[3,9]:[]);ctx.stroke();ctx.setLineDash([]);
+    const q=f.p.map(scr),L=lung(q),n=Math.max(1,Math.floor(L/70));
+    for(let k=1;k<=n;k++){
+      const[x,y,ang]=lungo(q,L*k/(n+1));ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+      ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-8);ctx.lineTo(-6,8);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();
+    }
+    for(const e of[q[0],q[q.length-1]]){ctx.beginPath();ctx.arc(e[0],e[1],6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle=col;ctx.stroke()}
+  }
   if(S.pos){const[a,b]=scr(S.pos);box.push([a-20,b-20,a+20,b+20])}
   // punti di partenza
   for(const p of PARTENZE){
@@ -463,10 +494,15 @@ function dis(){
     ctx.beginPath();ctx.arc(a,b,8,0,7);ctx.fillStyle='#ffb300';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#14202b';ctx.stroke();
     p.sc=[x,y,l];
   }
+  // nomi degli impianti evidenziati, prima dei numeri perché restino leggibili
+  for(const f of su){
+    const q=f.p.map(scr),t=conTipo(f.breve),ft=`700 14px ${F}`;ctx.font=ft;const l=ctx.measureText(t).width+8;
+    for(const k of[.5,.35,.65,.2,.8]){const[x,y]=lungo(q,lung(q)*k);if(x-l/2>4&&x+l/2<W-4&&libero(x,y-17,l,18)){scritta(t,x,y-17,ft,statoImp(f.breve)===0?'#9a0a1c':'#14202b');break}}
+  }
   // numeri
   const D=Math.max(20,Math.min(28,V.s*70)),visti={};
   for(const w of[...piste].sort((a,b)=>(COL[b.k].v-COL[a.k].v)||b.l-a.l)){
-    if(w.ids.length!==1||(visti[w.id]&&(V.s<.4||w.l<250)))continue;
+    if(w.ids.length!==1||(visti[w.id]&&(V.s<.8||w.l<250)))continue;
     const[a,b]=scr(meta(w.p));if(!libero(a,b,D+3,D+3))continue;visti[w.id]=1;
     const ch=stato(w)===0;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(a,b,D/2,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.globalAlpha=ch?.45:1;ctx.strokeStyle=COL[w.k].hex;ctx.stroke();
     ctx.font=`800 ${D*.52}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=COL[w.k].hex;ctx.fillText(w.id,a,b+.5);ctx.globalAlpha=1;if(ch){ctx.beginPath();ctx.moveTo(a-D*.36,b+D*.36);ctx.lineTo(a+D*.36,b-D*.36);ctx.strokeStyle='#5d6e7b';ctx.stroke()}
@@ -474,7 +510,7 @@ function dis(){
   }
   for(const w of piste)if(w.k==='f'&&w.l>600){const[a,b]=scr(meta(w.p));if(libero(a,b-14,90,18))scritta(w.nome,a,b-14,`700 14px ${F}`,COL.f.hex)}
   for(const[t,q]of[['Pizzo Groppera',xy(9.4000,46.4133)]]){const[a,b]=scr(q);if(libero(a,b,100,20))scritta(t,Math.max(44,a),b,`800 16px ${F}`,'#14202b')}
-  if(V.s>.24)for(const f of impianti){const[a,b]=scr(meta(f.p));ctx.font=`600 13px ${F}`;const l=ctx.measureText(f.nome).width;if(libero(a,b,l+6,18))scritta(f.nome,a,b,ctx.font,'#43525e')}
+  if(V.s>.24)for(const f of impianti){if(su.includes(f))continue;const[a,b]=scr(meta(f.p));ctx.font=`600 13px ${F}`;const l=ctx.measureText(f.nome).width;if(libero(a,b,l+6,18))scritta(f.nome,a,b,ctx.font,'#43525e')}
   // tu
   if(S.pos){const[a,b]=scr(S.pos);
     ctx.beginPath();ctx.arc(a,b,Math.max(14,S.acc*V.s),0,7);ctx.fillStyle='#ffb30038';ctx.fill();
@@ -503,10 +539,12 @@ const femm=n=>TIPI[n]!=='Tappeto',conTipo=n=>`${TIPI[n]} ${n}`;
 function scheda(){
   const t=$('tocco');t.hidden=!scelta;t.textContent='';if(!scelta)return;
   const riga=(x,b)=>{const p=el('p',null,x+' ');if(b)p.append(b);t.append(p)};
-  if(scelta.imp){t.append(el('b',null,'Partenza '+scelta.nome));for(const n of scelta.imp)riga(conTipo(n)+(n==='Sky Express'?' da Campodolcino':''),bollo(statoImp(n),femm(n)));return}
+  const vedi=()=>{if(tuttaVisibile())return;const b=el('button','vedi','Mostra tutto sulla mappa');b.onclick=()=>{b.remove();inquadraScelta();disegna()};t.append(b)};
+  if(scelta.imp){t.append(el('b',null,'Partenza '+scelta.nome));for(const n of scelta.imp)riga(conTipo(n)+(n==='Sky Express'?' da Campodolcino':''),bollo(statoImp(n),femm(n)));vedi();return}
   t.append(el('b',null,(scelta.ids.length?scelta.id+'  ':'')+scelta.nome));
   riga(COL[scelta.k].t,scelta.ids.length?bollo(stato(scelta),1):null);
   const l=salite(scelta);if(l.length){riga('Ci arrivi con:');for(const n of l)riga(conTipo(n),bollo(statoImp(n),femm(n)))}
+  vedi();
 }
 function tocca([px,py]){
   const x=V.x+(px-W/2)/V.s,y=V.y-(py-H/2)/V.s;let m=null;
@@ -528,7 +566,7 @@ function disegnaLista(){
   $('lImp').replaceChildren(...Object.keys(TIPI).map(n=>riga(TIPI[n][0],'#5d6e7b',n,TIPI[n]+(PARTENZE.filter(p=>p.imp.includes(n)).map(p=>n==='Sky Express'?', da Campodolcino a Motta':', parte da '+p.nome)[0]||''),bollo(statoImp(n),femm(n)))));
   $('lPiste').replaceChildren(...Object.keys(NOMI).map(id=>{
     const w=piste.filter(w=>w.id===id).sort((a,b)=>b.l-a.l)[0],c=COL[w.k];
-    return riga(id,c.hex,NOMI[id],`${c.c[0].toUpperCase()+c.c.slice(1)}. Sali con ${SALITA[id].split(',').map(n=>conTipo(n).replace(/^./,x=>x.toLowerCase())).join(' o ')}`,bollo(statoNum(id),1),()=>{$('lista').hidden=true;scelta=w;const m=meta(w.p);V.x=m[0];V.y=m[1];V.s=Math.max(V.s,.35);imposta(false);scheda();disegna()});
+    return riga(id,c.hex,NOMI[id],`${c.c[0].toUpperCase()+c.c.slice(1)}. Sali con ${SALITA[id].split(',').map(n=>conTipo(n).replace(/^./,x=>x.toLowerCase())).join(' o ')}`,bollo(statoNum(id),1),()=>{$('lista').hidden=true;scelta=w;scheda();for(const b of $('tocco').querySelectorAll('.vedi'))b.remove();inquadraScelta();disegna()});
   }));
 }
 
@@ -573,7 +611,7 @@ function prova(){
 }
 $('bAvvia').onclick=()=>attivo?ferma():avvia();
 $('bProva').onclick=prova;
-$('bCentra').onclick=()=>{imposta(true);if(S.pos){V.x=S.pos[0];V.y=S.pos[1];V.s=Math.max(V.s,.32)}disegna()};
+$('bCentra').onclick=()=>{scelta=null;scheda();imposta(true);if(S.pos){V.x=S.pos[0];V.y=S.pos[1];V.s=Math.max(V.s,.32)}disegna()};
 $('bVoce').onclick=()=>{voce=!voce;try{localStorage.setItem('voce',voce?'si':'no')}catch{}$('bVoce').textContent=voce?'Voce attiva':'Solo suono';if(voce)parla('Voce attiva')};
 $('bInfo').onclick=()=>$('info').hidden=false;
 $('bLista').onclick=()=>{$('lista').hidden=false;disegnaLista();if(!valido()||Date.now()-ST.letto>120000)leggiStato()};
