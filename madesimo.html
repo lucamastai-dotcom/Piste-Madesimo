@@ -32,9 +32,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffb300;outline-offset:2p
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tondo{position:absolute;right:14px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #14202b33;display:grid;place-items:center}
 .tondo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#bInfo{top:14px}#bCentra{bottom:14px}#bCentra.on{color:var(--blu)}
+#bLista{top:14px}#bInfo{top:78px}#bCentra{bottom:14px}#bCentra.on{color:var(--blu)}
 #tocco{position:absolute;left:14px;right:80px;bottom:14px;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 2px 10px #14202b33;font-size:16px;line-height:1.3}
-#tocco b{display:block}
+#tocco b{display:block;font-size:18px}#tocco p{margin:2px 0 0}
+.st{display:inline-block;border-radius:7px;padding:1px 9px;font-weight:700;font-size:15px;white-space:nowrap}
+.st.si{background:#d9f2e0;color:#0b5a2a}.st.no{background:#ffdcdf;color:#9a0a1c}.st.bo{background:#e4e9ed;color:#43525e}
+#lista{position:fixed;inset:0;background:#fff;overflow:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 24px)}
+#lista header{position:sticky;top:0;background:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 10px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#lista h2{font-size:26px;line-height:1.1;margin:0}#lista h3{font-size:19px;margin:20px 0 4px}#lista header button{background:var(--neve);border-radius:14px;padding:0 18px;flex:none}
+#lista .riga{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:9px 0;border-top:1px solid #dfe7ec;border-radius:0;font-weight:400}
+#lista .riga i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 16px/1 inherit;font-style:normal}
+#lista .riga b,#lista .riga small{display:block}#lista .riga small{font-size:14px;color:#4a5966}
+#agg{font-size:15px;margin:0;color:#4a5966}#agg button{min-height:44px;text-decoration:underline;padding:0}
 
 #barra{display:flex;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
 #barra button{flex:1;border-radius:14px;min-height:56px;background:var(--neve)}
@@ -67,6 +76,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 <main id="mappa">
   <canvas id="c" aria-label="Mappa delle piste"></canvas>
+  <button class="tondo" id="bLista" aria-label="Elenco piste aperte e chiuse"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6v.1M4.5 12v.1M4.5 18v.1"/></svg></button>
   <button class="tondo" id="bInfo" aria-label="Informazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg></button>
   <button class="tondo on" id="bCentra" aria-label="Centra sulla mia posizione" hidden><svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.8l7.2 2.5 2.5 7.2z"/></svg></button>
   <div id="tocco" hidden></div>
@@ -85,6 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     <li><i style="background:var(--rossa)"></i>Rossa, media: ti avviso</li>
     <li><i style="background:var(--nera)"></i>Nera, difficile: ti avviso</li>
     <li><i style="background:repeating-linear-gradient(90deg,var(--fuori) 0 7px,#fff 7px 11px)"></i>Fuoripista: ti avviso</li>
+    <li><i style="background:repeating-linear-gradient(90deg,#9dbce9 0 5px,#fff 5px 10px)"></i>Tratteggiata chiara: chiusa</li>
     <li><i style="background:#8695a1;height:3px"></i>Impianto, nessun avviso mentre sali</li>
   </ul>
   <button id="bProva">Fai una discesa di prova</button>
@@ -93,10 +104,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <p>Alza il volume prima di partire. Il GPS consuma batteria e al freddo dura meno.</p>
   <h3>Da sapere</h3>
   <p>Il GPS sbaglia di qualche metro: dove due piste corrono vicine può scambiarle per un attimo. Valgono sempre i cartelli e la segnaletica sul posto.</p>
-  <p>La mappa non sa se una pista è chiusa. Lo stato aggiornato è sul <a href="https://www.skiareavalchiavenna.it/piste-ski" target="_blank" rel="noopener">sito della Skiarea</a>.</p>
+  <p>Aperte e chiuse arrivano dalla mappa ufficiale della Skiarea, rilette ogni 10 minuti quando c’è rete. Se la Skiarea aggiorna in ritardo, anche qui il dato è vecchio: guarda la data nell’elenco e i cartelli. Controlla anche il <a href="https://www.skiareavalchiavenna.it/piste-ski" target="_blank" rel="noopener">sito della Skiarea</a>.</p>
+  <p>Se entri in una pista che risulta chiusa ti avviso, anche se è blu.</p>
   <p>Ci sono tutte le 41 piste. La posizione di Scoiattolo 2 (15) e del Campo Scuola Motta (41) è stimata, può essere spostata di qualche decina di metri.</p>
   <p class="piccolo">Tracciati e colori: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL, dati del 30 dicembre 2026. Piste 15, 40 e 41 integrate confrontando la mappa della Skiarea e le foto satellitari.</p>
   <button class="forte" id="bChiudi">Torna alla mappa</button>
+</section>
+
+<section id="lista" hidden>
+  <header><h2>Piste e impianti</h2><button id="bMappa">Mappa</button></header>
+  <p id="agg"></p>
+  <h3>Impianti</h3><div id="lImp"></div>
+  <h3>Piste</h3><div id="lPiste"></div>
 </section>
 
 <section id="tasca" hidden>
@@ -227,11 +246,15 @@ Seggiovia Motta|35478 42153,36038 41977,36590 41796
 Seggiovia Serenissima|36499 42073,37011 41907,37543 41731,37958 41602
 Seggiovia Colmenetta Est|36954 42654,37223 42276,37516 41861
 Seggiovia Cima Sole|37514 42984,37768 42622,37909 42415
-Cabinovia Larici|35933 43575,36211 43494,36846 43293,37489 43096
+Ovovia Larici|35933 43575,36211 43494,36846 43293,37489 43096
 Seggiovia Montalto|36184 43922,36790 43612,37307 43344
 Seggiovia Arlecchino|36173 44023,36299 44065,36577 44151
 Tappeto Larici|37496 43035,37527 43086`;
 
+// numero pista: impianti che portano alla partenza (ricavati dalla mappa)
+const SALITA={1:'Groppera,Val di Lei',2:'Groppera,Val di Lei',3:'Groppera,Val di Lei',4:'Arlecchino',5:'Montalto',6:'Montalto',7:'Montalto',8:'Montalto,Larici',9:'Larici,Montalto',10:'Larici,Montalto',11:'Baby Park Larici',12:'Cima Sole',13:'Larici,Cima Sole',14:'Cima Sole',15:'Cima Sole',16:'Cima Sole',17:'Larici,Montalto',18:'Larici,Montalto',19:'Cima Sole',20:'Cima Sole',21:'Cima Sole',22:'Cima Sole',23:'Lago Azzurro',24:'Lago Azzurro',25:'Colmenetta Est',26:'Colmenetta Est',27:'Serenissima',28:'Serenissima',29:'Colmenetta Est,Serenissima',30:'Colmenetta Est',31:'Lago Azzurro,Colmenetta Est',32:'Lago Azzurro,Colmenetta Est',33:'Motta',34:'Motta',35:'Motta',36:'Motta',37:'Motta',38:'Palù',39:'Motta,Palù',40:'Lago Azzurro,Colmenetta Est',41:'Palù',Canalone:'Groppera',Camosci:'Groppera'};
+const TIPI={'Sky Express':'Funicolare',Motta:'Seggiovia','Palù':'Tappeto','Lago Azzurro':'Seggiovia',Larici:'Ovovia',Montalto:'Seggiovia',Arlecchino:'Seggiovia',Serenissima:'Seggiovia','Colmenetta Est':'Seggiovia','Cima Sole':'Seggiovia','Baby Park Larici':'Tappeto',Groppera:'Funivia','Val di Lei':'Seggiovia'};
+const PARTENZE=[{nome:'Madesimo',q:[9.35933,46.43575],imp:['Larici','Lago Azzurro','Montalto','Arlecchino'],dy:-1},{nome:'Motta',q:[9.35478,46.42153],imp:['Motta','Palù','Sky Express'],dy:1}];
 const COL={b:{c:'blu',hex:'#0b57c9',t:'Pista blu, facile',v:0},r:{c:'rossa',hex:'#d8102a',t:'Pista rossa, media',v:1},n:{c:'nera',hex:'#111',t:'Pista nera, difficile',v:2},f:{c:'fuori',hex:'#a85200',t:'Fuoripista, solo esperti',v:3}};
 const LAT0=46.428,KX=111320*Math.cos(LAT0*Math.PI/180),KY=111200,LON0=9.37;
 const xy=(lon,lat)=>[(lon-LON0)*KX,(lat-LAT0)*KY];
@@ -239,7 +262,43 @@ const punti=s=>s.split(',').map(p=>{const[a,b]=p.split(' ');return xy(9+a/1e5,46
 const lung=p=>p.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0);
 const piste=PISTE.split('\n').map((r,i)=>{const[n,k,p]=r.split('|'),num=/^\d/.test(n),ids=num?n.split('/'):[],pt=punti(p);
   return{i,id:n,ids,k:k[0],q:k[1]?[...pt].reverse():null,nome:num?ids.map(x=>NOMI[x]).join(' / '):n,p:pt,l:lung(pt)}});
-const impianti=IMPIANTI.split('\n').map((r,i)=>{const[nome,p]=r.split('|');return{i,nome,p:punti(p)}});
+const impianti=IMPIANTI.split('\n').map((r,i)=>{const[nome,p]=r.split('|');return{i,nome,breve:/Tappeto Larici/.test(nome)?'Baby Park Larici':nome.replace(/^\S+ /,''),p:punti(p)}});
+
+for(const p of PARTENZE)p.xy=xy(...p.q);
+
+// ---------------------------------------------------------------- APERTE / CHIUSE
+const FONTE='https://winter.intermaps.com/valchiavenna/data?lang=en';
+const chiave=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/^funivia/,'').replace('baitadelsole','baitasole');
+let ST=null; // {piste:{},imp:{},agg:'data Skiarea',letto:ms}
+try{ST=JSON.parse(localStorage.getItem('stato'))}catch{}
+// dopo 18 ore lo stato salvato non vale più
+const valido=()=>ST&&Date.now()-ST.letto<18*3600e3;
+const ap=x=>x==='open'?1:x==='closed'?0:null; // 1 aperta, 0 chiusa, null non nota
+const statoImp=n=>valido()?ap(ST.imp[chiave(n)]):null;
+const salite=w=>[...new Set((w.ids.length?w.ids:[w.nome]).flatMap(i=>(SALITA[i]||'').split(',').filter(Boolean)))];
+function statoNum(id){
+  if(!valido())return null;
+  const l=SALITA[id].split(',').map(statoImp);
+  if(l.every(x=>x===0))return 0; // nessun impianto in funzione per arrivarci
+  return NOMI[id]?ap(ST.piste[chiave(NOMI[id])]):null;
+}
+function stato(w){
+  const v=(w.ids.length?w.ids:SALITA[w.nome]?[w.nome]:[]).map(statoNum);
+  return v.includes(1)?1:v.length&&v.every(x=>x===0)?0:null;
+}
+let leggo=false,errore=false;
+async function leggiStato(){
+  if(leggo)return;leggo=true;disegnaLista();
+  const ab=new AbortController(),tt=setTimeout(()=>ab.abort(),12000);
+  try{
+    const d=await(await fetch(FONTE,{signal:ab.signal,cache:'no-store'})).json(),m=a=>Object.fromEntries(a.map(x=>[chiave(x.popup.title),x.status]));
+    if(!d.slopes.length)throw 0;
+    ST={piste:m(d.slopes),imp:m(d.lifts),agg:d.lastUpdate||null,letto:Date.now()};errore=false;
+    try{localStorage.setItem('stato',JSON.stringify(ST))}catch{}
+  }catch{errore=true}
+  clearTimeout(tt);leggo=false;disegnaLista();mostra();disegna();if(scelta)scheda();
+}
+setInterval(()=>{if(document.visibilityState==='visible')leggiStato()},600000);
 
 // ---------------------------------------------------------------- GEOMETRIA
 const diffAng=(a,b)=>Math.abs((a-b+540)%360-180);
@@ -311,7 +370,7 @@ function riconosci(lon,lat,acc,heading,speed,t){
   const lontano=!w&&vicino(S.cur.p,x,y,null).d>120;
   if(S.n<(w?2:4)&&!lontano)return;
   const prima=S.cur,sosp=S.sospeso;S.cur=w;S.cand=null;S.n=0;
-  if(!w||COL[w.k].v===0)return;
+  if(!w||(COL[w.k].v===0&&stato(w)!==0))return;
   if(prima&&prima.k===w.k&&prima.id===w.id&&!sosp)return;
   S.sospeso=w;
 }
@@ -336,16 +395,16 @@ function parla(s){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='it-IT';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}
 }
 function avvisa(w){
-  const n=w.k==='r'?2:4;bip(n);
+  const chiusa=stato(w)===0,n=w.k==='r'&&!chiusa?2:4;bip(n);
   try{navigator.vibrate&&navigator.vibrate(w.k==='r'?[300,150,300]:[500,150,500,150,500])}catch{}
-  setTimeout(()=>parla(`Attenzione. ${{r:'Pista rossa',n:'Pista nera',f:'Fuoripista'}[w.k]}. ${w.nome.replace(' / ',' e ')}`),n*240);
+  setTimeout(()=>parla(`Attenzione. ${{b:'Pista',r:'Pista rossa',n:'Pista nera',f:'Fuoripista'}[w.k]}${chiusa&&w.k!=='f'?' chiusa':''}. ${w.nome.replace(' / ',' e ')}`),n*240);
   const s=$('stato');s.classList.remove('allarme');void s.offsetWidth;s.classList.add('allarme');clearTimeout(timerAll);timerAll=setTimeout(()=>s.classList.remove('allarme'),2200);
 }
 
 // ---------------------------------------------------------------- STATO A SCHERMO
 function mostra(){
   let num='',nome,diff,cls='',g='';
-  if(!attivo){nome='Piste Madesimo';diff='Premi Avvia per vedere dove sei'}
+  if(!attivo){nome='Piste Madesimo';diff='Premi Avvia per vedere dove sei';if(valido()){const n=Object.keys(NOMI).filter(i=>statoNum(i)===1).length;g=`${n} piste aperte su 41`}}
   else if(!S.pos){nome='Cerco il GPS…';diff='Meglio all’aperto, può volerci qualche secondo'}
   else{
     const km=Math.hypot(S.pos[0]-200,S.pos[1])/1000;
@@ -353,7 +412,7 @@ function mostra(){
     if(!demo&&Date.now()-ultimoFix>15000){nome='Segnale GPS perso';diff='Riprovo da solo'}
     else if(S.acc>80){nome='GPS impreciso';diff='Aspetto un segnale migliore'}
     else if(S.lift){nome=S.lift.nome;diff='In salita sull’impianto'}
-    else if(S.cur){num=S.cur.ids.join('/');nome=S.cur.nome;diff=COL[S.cur.k].t;cls=COL[S.cur.k].c}
+    else if(S.cur){num=S.cur.ids.join('/');nome=S.cur.nome;diff=COL[S.cur.k].t+(stato(S.cur)===0&&S.cur.k!=='f'?', risulta CHIUSA':'');cls=COL[S.cur.k].c}
     else if(km>6){nome='Non sei a Madesimo';diff=`Le piste sono a circa ${Math.round(km)} km`}
     else{nome='Fuori dalle piste';diff='Nessuna pista vicino a te'}
   }
@@ -373,7 +432,7 @@ function fix(lon,lat,acc,h,v,t){
 const c=$('c'),ctx=c.getContext('2d');let W=0,H=0,segui=false,scelta=null;
 const V={x:0,y:0,s:.12}; // centro in metri, scala px/m
 const scr=([x,y])=>[W/2+(x-V.x)*V.s,H/2-(y-V.y)*V.s];
-function inquadra(){V.x=30;V.y=-5;V.s=Math.min(W/2650,H/3150)}
+function inquadra(){V.x=-10;V.y=-5;V.s=Math.min(W/2750,H/3250)}
 function linea(p){ctx.beginPath();p.forEach((q,i)=>{const[a,b]=scr(q);i?ctx.lineTo(a,b):ctx.moveTo(a,b)})}
 function meta(p){let r=lung(p)/2;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(r<=d){const t=r/(d||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]}r-=d}return p[0]}
 const F='ui-rounded,system-ui,-apple-system,sans-serif';
@@ -387,23 +446,34 @@ function dis(){
   // bordo bianco, poi colore: prima le blu, sopra le più difficili
   const ord=[...piste].sort((a,b)=>COL[a.k].v-COL[b.k].v);
   ctx.strokeStyle='#fff';ctx.lineWidth=g+4;for(const w of ord){linea(w.p);ctx.stroke()}
-  for(const w of ord){linea(w.p);ctx.strokeStyle=COL[w.k].hex;ctx.lineWidth=w.k==='f'?g*.65:g;ctx.setLineDash(w.k==='f'?[g*1.6,g*1.5]:[]);ctx.stroke()}
+  for(const w of ord){linea(w.p);const ch=stato(w)===0;ctx.globalAlpha=ch?.42:1;ctx.strokeStyle=COL[w.k].hex;ctx.lineWidth=w.k==='f'||ch?g*.65:g;ctx.setLineDash(w.k==='f'?[g*1.6,g*1.5]:ch?[g*.9,g*1.3]:[]);ctx.stroke()}ctx.globalAlpha=1;
   ctx.setLineDash([]);
-  const ev=scelta||(attivo&&!S.lift&&S.cur);
+  const ev=scelta?(scelta.p?scelta:null):(attivo&&!S.lift&&S.cur);
   if(ev){linea(ev.p);ctx.strokeStyle='#ffb300';ctx.lineWidth=g+9;ctx.stroke();linea(ev.p);ctx.strokeStyle=COL[ev.k].hex;ctx.lineWidth=g;ctx.stroke()}
-  for(const f of impianti){linea(f.p);ctx.strokeStyle='#5d6e7b';ctx.lineWidth=S.lift===f?4:1.6;ctx.stroke();for(const e of[f.p[0],f.p[f.p.length-1]]){const[a,b]=scr(e);ctx.fillStyle='#5d6e7b';ctx.fillRect(a-3.5,b-3.5,7,7)}}
+  for(const f of impianti){linea(f.p);ctx.strokeStyle='#5d6e7b';ctx.lineWidth=S.lift===f?4:1.6;ctx.setLineDash(statoImp(f.breve)===0?[3,5]:[]);ctx.stroke();ctx.setLineDash([]);for(const e of[f.p[0],f.p[f.p.length-1]]){const[a,b]=scr(e);ctx.fillStyle='#5d6e7b';ctx.fillRect(a-3.5,b-3.5,7,7)}}
   if(S.pos){const[a,b]=scr(S.pos);box.push([a-20,b-20,a+20,b+20])}
+  // punti di partenza
+  for(const p of PARTENZE){
+    const[a,b]=scr(p.xy);ctx.font=`800 16px ${F}`;const l=ctx.measureText(p.nome).width+22,x=Math.max(l/2+6,a),y=b+p.dy*30;
+    if(a<-60||b<-60||a>W+60||b>H+60)continue;
+    box.push([x-l/2,y-15,x+l/2,y+15],[a-11,b-11,a+11,b+11]);
+    ctx.beginPath();ctx.moveTo(a-6,y);ctx.lineTo(a+6,y);ctx.lineTo(a,b);ctx.closePath();ctx.fillStyle='#14202b';ctx.fill();
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(x-l/2,y-15,l,30,15):ctx.rect(x-l/2,y-15,l,30);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.nome,x,y+.5);
+    ctx.beginPath();ctx.arc(a,b,8,0,7);ctx.fillStyle='#ffb300';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#14202b';ctx.stroke();
+    p.sc=[x,y,l];
+  }
   // numeri
   const D=Math.max(20,Math.min(28,V.s*70)),visti={};
   for(const w of[...piste].sort((a,b)=>(COL[b.k].v-COL[a.k].v)||b.l-a.l)){
     if(w.ids.length!==1||(visti[w.id]&&(V.s<.4||w.l<250)))continue;
     const[a,b]=scr(meta(w.p));if(!libero(a,b,D+3,D+3))continue;visti[w.id]=1;
-    ctx.beginPath();ctx.arc(a,b,D/2,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=COL[w.k].hex;ctx.stroke();
-    ctx.font=`800 ${D*.52}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=COL[w.k].hex;ctx.fillText(w.id,a,b+.5);
+    const ch=stato(w)===0;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(a,b,D/2,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.globalAlpha=ch?.45:1;ctx.strokeStyle=COL[w.k].hex;ctx.stroke();
+    ctx.font=`800 ${D*.52}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=COL[w.k].hex;ctx.fillText(w.id,a,b+.5);ctx.globalAlpha=1;if(ch){ctx.beginPath();ctx.moveTo(a-D*.36,b+D*.36);ctx.lineTo(a+D*.36,b-D*.36);ctx.strokeStyle='#5d6e7b';ctx.stroke()}
     if(V.s>.45){const f=`700 14px ${F}`;ctx.font=f;const l=ctx.measureText(w.nome).width+8;if(libero(a,b+D/2+11,l,18))scritta(w.nome,a,b+D/2+11,f,COL[w.k].hex)}
   }
   for(const w of piste)if(w.k==='f'&&w.l>600){const[a,b]=scr(meta(w.p));if(libero(a,b-14,90,18))scritta(w.nome,a,b-14,`700 14px ${F}`,COL.f.hex)}
-  for(const[t,q]of[['Madesimo',xy(9.3572,46.4375)],['Pizzo Groppera',xy(9.4000,46.4133)]]){const[a,b]=scr(q);if(libero(a,b,100,20))scritta(t,Math.max(44,a),b,`800 16px ${F}`,'#14202b')}
+  for(const[t,q]of[['Pizzo Groppera',xy(9.4000,46.4133)]]){const[a,b]=scr(q);if(libero(a,b,100,20))scritta(t,Math.max(44,a),b,`800 16px ${F}`,'#14202b')}
   if(V.s>.24)for(const f of impianti){const[a,b]=scr(meta(f.p));ctx.font=`600 13px ${F}`;const l=ctx.measureText(f.nome).width;if(libero(a,b,l+6,18))scritta(f.nome,a,b,ctx.font,'#43525e')}
   // tu
   if(S.pos){const[a,b]=scr(S.pos);
@@ -427,17 +497,44 @@ c.addEventListener('pointermove',e=>{
 const su=e=>{const p=dita.get(e.pointerId);dita.delete(e.pointerId);if(e.type==='pointerup'&&p&&mosso<=8)tocca(p)};
 c.addEventListener('pointerup',su);c.addEventListener('pointercancel',su);
 c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...loc(e));disegna()},{passive:false});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const bollo=(v,f)=>el('span','st '+(v===1?'si':v===0?'no':'bo'),v===1?(f?'Aperta':'Aperto'):v===0?(f?'Chiusa':'Chiuso'):(f?'Non nota':'Non noto'));
+const femm=n=>TIPI[n]!=='Tappeto',conTipo=n=>`${TIPI[n]} ${n}`;
+function scheda(){
+  const t=$('tocco');t.hidden=!scelta;t.textContent='';if(!scelta)return;
+  const riga=(x,b)=>{const p=el('p',null,x+' ');if(b)p.append(b);t.append(p)};
+  if(scelta.imp){t.append(el('b',null,'Partenza '+scelta.nome));for(const n of scelta.imp)riga(conTipo(n)+(n==='Sky Express'?' da Campodolcino':''),bollo(statoImp(n),femm(n)));return}
+  t.append(el('b',null,(scelta.ids.length?scelta.id+'  ':'')+scelta.nome));
+  riga(COL[scelta.k].t,scelta.ids.length?bollo(stato(scelta),1):null);
+  const l=salite(scelta);if(l.length){riga('Ci arrivi con:');for(const n of l)riga(conTipo(n),bollo(statoImp(n),femm(n)))}
+}
 function tocca([px,py]){
   const x=V.x+(px-W/2)/V.s,y=V.y-(py-H/2)/V.s;let m=null;
-  for(const w of piste){const d=vicino(w.p,x,y,null).d;if(d*V.s<24&&(!m||d<m.d))m={w,d}}
-  scelta=m&&m.w;const t=$('tocco');t.hidden=!scelta;t.textContent='';
-  if(scelta){const b=document.createElement('b');b.textContent=(scelta.ids.length?scelta.id+'  ':'')+scelta.nome;t.append(b,COL[scelta.k].t)}
-  disegna();
+  scelta=PARTENZE.find(p=>{const[a,b]=scr(p.xy);return Math.hypot(px-a,py-b)<16||(p.sc&&Math.abs(px-p.sc[0])<p.sc[2]/2+4&&Math.abs(py-p.sc[1])<22)})||null;
+  if(!scelta){for(const w of piste){const d=vicino(w.p,x,y,null).d;if(d*V.s<24&&(!m||d<m.d))m={w,d}}scelta=m&&m.w}
+  scheda();disegna();
+}
+function disegnaLista(){
+  if($('lista').hidden)return;
+  const a=$('agg');a.textContent='';
+  const ora=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(valido()){
+    const v=Object.keys(NOMI).map(statoNum),n=k=>v.filter(x=>x===k).length;
+    a.append(el('b',null,`${n(1)} aperte, ${n(0)} chiuse`+(n(null)?`, ${n(null)} non note`:'')),el('br'),(ST.agg?`Dato della Skiarea del ${ora(ST.agg)}. `:'')+`Letto il ${ora(ST.letto)}. `);
+  }else a.append(leggo?'Leggo lo stato dalla Skiarea… ':'Stato non disponibile: serve la rete. ');
+  if(errore&&!leggo)a.append('Ultima lettura non riuscita. ');
+  const b=el('button',null,leggo?'Aggiorno…':'Aggiorna');b.onclick=leggiStato;a.append(b);
+  const riga=(sig,hex,t,sotto,bl,vai)=>{const q=el(vai?'button':'div','riga'),i=el('i',null,sig),d=el('div');i.style.background=hex;d.append(el('b',null,t),el('small',null,sotto));q.append(i,d,bl);if(vai)q.onclick=vai;return q};
+  $('lImp').replaceChildren(...Object.keys(TIPI).map(n=>riga(TIPI[n][0],'#5d6e7b',n,TIPI[n]+(PARTENZE.filter(p=>p.imp.includes(n)).map(p=>n==='Sky Express'?', da Campodolcino a Motta':', parte da '+p.nome)[0]||''),bollo(statoImp(n),femm(n)))));
+  $('lPiste').replaceChildren(...Object.keys(NOMI).map(id=>{
+    const w=piste.filter(w=>w.id===id).sort((a,b)=>b.l-a.l)[0],c=COL[w.k];
+    return riga(id,c.hex,NOMI[id],`${c.c[0].toUpperCase()+c.c.slice(1)}. Sali con ${SALITA[id].split(',').map(n=>conTipo(n).replace(/^./,x=>x.toLowerCase())).join(' o ')}`,bollo(statoNum(id),1),()=>{$('lista').hidden=true;scelta=w;const m=meta(w.p);V.x=m[0];V.y=m[1];V.s=Math.max(V.s,.35);imposta(false);scheda();disegna()});
+  }));
 }
 
 // ---------------------------------------------------------------- COMANDI
 async function sveglio(){try{if(attivo&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch{}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&attivo){sveglio();try{audio&&audio.resume()}catch{}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!ST||Date.now()-ST.letto>300000))leggiStato();if(document.visibilityState==='visible'&&attivo){sveglio();try{audio&&audio.resume()}catch{}}});
 function acceso(v){
   attivo=v;$('bAvvia').textContent=v?'Ferma':'Avvia';$('bAvvia').classList.toggle('forte',!v);
   for(const i of['bVoce','bTasca','bCentra'])$(i).hidden=!v;$('bVoce').textContent=voce?'Voce attiva':'Solo suono';
@@ -479,14 +576,17 @@ $('bProva').onclick=prova;
 $('bCentra').onclick=()=>{imposta(true);if(S.pos){V.x=S.pos[0];V.y=S.pos[1];V.s=Math.max(V.s,.32)}disegna()};
 $('bVoce').onclick=()=>{voce=!voce;try{localStorage.setItem('voce',voce?'si':'no')}catch{}$('bVoce').textContent=voce?'Voce attiva':'Solo suono';if(voce)parla('Voce attiva')};
 $('bInfo').onclick=()=>$('info').hidden=false;
+$('bLista').onclick=()=>{$('lista').hidden=false;disegnaLista();if(!valido()||Date.now()-ST.letto>120000)leggiStato()};
+$('bMappa').onclick=()=>$('lista').hidden=true;
 $('bChiudi').onclick=()=>$('info').hidden=true;
 $('bTasca').onclick=()=>$('tasca').hidden=false;
 let tieni;const T=$('tasca');
 T.addEventListener('pointerdown',()=>{clearTimeout(tieni);$('tEsci').textContent='Ancora un attimo…';tieni=setTimeout(()=>{T.hidden=true;$('tEsci').textContent='Tieni premuto per uscire'},1200)});
 for(const e of['pointerup','pointercancel','pointerleave'])T.addEventListener(e,()=>{clearTimeout(tieni);$('tEsci').textContent='Tieni premuto per uscire'});
 T.addEventListener('contextmenu',e=>e.preventDefault());
-mostra();
-window.__t={piste,impianti,aggiorna,azzera,get S(){return S},LON0,LAT0,KX,KY,lung};
+mostra();leggiStato();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__t={stato,statoNum,NOMI,SALITA,TIPI,COL,chiave,get ST(){return ST},piste,impianti,aggiorna,azzera,get S(){return S},LON0,LAT0,KX,KY,lung};
 }
 </script>
 </body>
