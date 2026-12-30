@@ -126,7 +126,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 {
 'use strict';
 // ---------------------------------------------------------------- DATI
-const NOMI={1:'Caurga',2:'Caurga 2',3:'Reno Val di Lei',4:'Arlecchino',5:'Italo Pedroncelli',6:'Nave',7:'Montalto',8:'Pianello',9:'Pianello 2',10:'Skiweg Pianello-Vanoni',11:'Baby Park Larici',12:'Vanoni',13:'Muro Vanoni',14:'Scoiattolo',15:'Scoiattolo 2',16:'Skiweg Scoiattolo-Vanoni',17:'Skiweg Madepark',18:'Madepark',19:'Skiweg Vanoni-Lago Azzurro',20:'Skiweg Vanoni-Interpista',21:'Interpista',22:'Interpista 2',23:'Skiweg Vanoni',24:'Lago Azzurro',25:'Valsecchi',26:'Est',27:'Cascèe',28:'Skiweg Cascèe',29:'Angiolezza',30:'Skiweg Motta',31:'Skiweg Sky Express',32:'Skiweg Baita Sole',33:'Serenissima',34:'Serenissima 2',35:'Skiweg Motta Alta-Serenissima',36:'Piani',37:'Piani 2',38:'Palù',39:'Skiweg Motta Bassa-Lago Azzurro',40:'Skiweg Motta Alta-Cascèe',41:'Campo Scuola Motta'};
+// i "Raccordo" sulla mappa della Skiarea si chiamano "Skiweg"
+const NOMI={1:'Caurga',2:'Caurga 2',3:'Reno Val di Lei',4:'Arlecchino',5:'Italo Pedroncelli',6:'Nave',7:'Montalto',8:'Pianello',9:'Pianello 2',10:'Raccordo Pianello-Vanoni',11:'Baby Park Larici',12:'Vanoni',13:'Muro Vanoni',14:'Scoiattolo',15:'Scoiattolo 2',16:'Raccordo Scoiattolo-Vanoni',17:'Raccordo Madepark',18:'Madepark',19:'Raccordo Vanoni-Lago Azzurro',20:'Raccordo Vanoni-Interpista',21:'Interpista',22:'Interpista 2',23:'Raccordo Vanoni',24:'Lago Azzurro',25:'Valsecchi',26:'Est',27:'Cascèe',28:'Raccordo Cascèe',29:'Angiolezza',30:'Raccordo Motta',31:'Raccordo Sky Express',32:'Raccordo Baita Sole',33:'Serenissima',34:'Serenissima 2',35:'Raccordo Motta Alta-Serenissima',36:'Piani',37:'Piani 2',38:'Palù',39:'Raccordo Motta Bassa-Lago Azzurro',40:'Raccordo Motta Alta-Cascèe',41:'Campo Scuola Motta'};
 // numero (o nome) | colore | punti "lon lat" dal monte alla valle: 40325 41473 = 9.40325 E, 46.41473 N
 // "27/30" = tratto in comune fra due piste; 2 dopo il colore = percorribile nei due sensi
 // 15 e 41: posizione ricavata dalla mappa ufficiale e dalle foto satellitari, non rilevata
@@ -268,7 +269,7 @@ for(const p of PARTENZE)p.xy=xy(...p.q);
 
 // ---------------------------------------------------------------- APERTE / CHIUSE
 const FONTE='https://winter.intermaps.com/valchiavenna/data?lang=en';
-const chiave=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/^funivia/,'').replace('baitadelsole','baitasole');
+const chiave=t=>t.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase().replace(/^funivia/,'').replace('baitadelsole','baitasole').replace(/^raccordo/,'skiweg');
 let ST=null; // {piste:{},imp:{},agg:'data Skiarea',letto:ms}
 try{ST=JSON.parse(localStorage.getItem('stato'))}catch{}
 // dopo 18 ore lo stato salvato non vale più
