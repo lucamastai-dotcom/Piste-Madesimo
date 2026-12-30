@@ -47,6 +47,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 #barra{display:flex;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
 #barra button{flex:1;border-radius:14px;min-height:56px;background:var(--neve)}
+#sceltaAvvisi{padding:12px 14px 0}
+.livello{border:0;margin:0;padding:0}.livello legend{padding:0;font-weight:700;font-size:16px;margin-bottom:7px}
+.livello div{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--neve);border-radius:14px;padding:4px}
+#info .livello button,.livello button{width:auto;margin:0;background:none;border-radius:11px;min-height:46px;padding:4px 8px;font-size:16px;line-height:1.15}
+#info .livello .on,.livello .on{background:#fff;box-shadow:0 1px 5px #14202b33;font-weight:800}
+#info .livello{margin:20px 0 4px}
 #barra .forte{background:var(--ink);color:#fff;font-size:19px}
 
 #info{position:fixed;inset:0;background:#fff;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 24px);user-select:text;-webkit-user-select:text}
@@ -82,6 +88,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <div id="tocco" hidden></div>
 </main>
 
+<div id="sceltaAvvisi"><fieldset class="livello"></fieldset></div>
 <nav id="barra">
   <button class="forte" id="bAvvia">Avvia</button>
   <button id="bVoce" hidden>Voce attiva</button>
@@ -92,12 +99,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <h2>Piste Madesimo</h2>
   <ul>
     <li><i style="background:var(--blu)"></i>Blu, facile</li>
-    <li><i style="background:var(--rossa)"></i>Rossa, media: ti avviso</li>
+    <li><i style="background:var(--rossa)"></i><span id="legRossa"></span></li>
     <li><i style="background:var(--nera)"></i>Nera, difficile: ti avviso</li>
     <li><i style="background:repeating-linear-gradient(90deg,var(--fuori) 0 7px,#fff 7px 11px)"></i>Fuoripista: ti avviso</li>
     <li><i style="background:repeating-linear-gradient(90deg,#9dbce9 0 5px,#fff 5px 10px)"></i>Tratteggiata chiara: chiusa</li>
     <li><i style="background:#8695a1;height:3px"></i>Impianto, nessun avviso mentre sali</li>
   </ul>
+  <fieldset class="livello"></fieldset>
+  <p class="piccolo">Le piste che risultano chiuse te le segnalo sempre.</p>
   <button id="bProva">Fai una discesa di prova</button>
   <h3>Sulle piste</h3>
   <p>Gli avvisi arrivano solo con questa pagina aperta e lo schermo acceso. Per tenere il telefono in giacca premi "In tasca": lo schermo diventa nero, resta acceso e ignora i tocchi.</p>
@@ -105,7 +114,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <h3>Da sapere</h3>
   <p>Il GPS sbaglia di qualche metro: dove due piste corrono vicine può scambiarle per un attimo. Valgono sempre i cartelli e la segnaletica sul posto.</p>
   <p>Aperte e chiuse arrivano dalla mappa ufficiale della Skiarea, rilette ogni 10 minuti quando c’è rete. Se la Skiarea aggiorna in ritardo, anche qui il dato è vecchio: guarda la data nell’elenco e i cartelli. Controlla anche il <a href="https://www.skiareavalchiavenna.it/piste-ski" target="_blank" rel="noopener">sito della Skiarea</a>.</p>
-  <p>Se entri in una pista che risulta chiusa ti avviso, anche se è blu.</p>
+  
   <p>Ci sono tutte le 41 piste. La posizione di Scoiattolo 2 (15) e del Campo Scuola Motta (41) è stimata, può essere spostata di qualche decina di metri.</p>
   <p class="piccolo">Tracciati e colori: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, licenza ODbL, dati del 30 dicembre 2026. Piste 15, 40 e 41 integrate confrontando la mappa della Skiarea e le foto satellitari.</p>
   <button class="forte" id="bChiudi">Torna alla mappa</button>
@@ -316,6 +325,11 @@ function vicino(p,x,y,rotta){
 
 function vicinoPista(w,x,y,rotta){const a=vicino(w.p,x,y,rotta);if(!w.q||rotta==null)return a;const b=vicino(w.q,x,y,rotta);return b.costo<a.costo?b:a}
 
+// cosa segnalare: nera e fuoripista sempre, rossa se scelta, chiusa sempre
+let rossa=true;
+try{rossa=localStorage.getItem('avvisaRossa')!=='no'}catch{}
+const daAvvisare=w=>stato(w)===0||(w.k==='r'?rossa:w.k!=='b');
+
 // ---------------------------------------------------------------- RICONOSCIMENTO
 let S;
 const azzera=()=>S={pos:null,acc:0,rotta:null,vel:0,storia:[],cur:null,cand:null,n:0,lift:null,nLift:0,nGiu:0,ultimi:{},sospeso:null};
@@ -371,7 +385,7 @@ function riconosci(lon,lat,acc,heading,speed,t){
   const lontano=!w&&vicino(S.cur.p,x,y,null).d>120;
   if(S.n<(w?2:4)&&!lontano)return;
   const prima=S.cur,sosp=S.sospeso;if(w&&w.ids.length===1)S.ultima=w.id;S.cur=w;S.cand=null;S.n=0;
-  if(!w||(COL[w.k].v===0&&stato(w)!==0))return;
+  if(!w||!daAvvisare(w))return;
   if(prima&&prima.k===w.k&&prima.id===w.id&&!sosp)return;
   S.sospeso=w;
 }
@@ -583,7 +597,7 @@ function disegnaLista(){
 async function sveglio(){try{if(attivo&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!ST||Date.now()-ST.letto>300000))leggiStato();if(document.visibilityState==='visible'&&attivo){sveglio();try{audio&&audio.resume()}catch{}}});
 function acceso(v){
-  attivo=v;$('bAvvia').textContent=v?'Ferma':'Avvia';$('bAvvia').classList.toggle('forte',!v);
+  attivo=v;$('sceltaAvvisi').hidden=v;$('bAvvia').textContent=v?'Ferma':'Avvia';$('bAvvia').classList.toggle('forte',!v);
   for(const i of['bVoce','bTasca','bCentra'])$(i).hidden=!v;$('bVoce').textContent=voce?'Voce attiva':'Solo suono';
 }
 function ferma(){
@@ -618,6 +632,18 @@ function prova(){
     t+=1000;s+=9;fix(LON0+x/KX,LAT0+y/KY,6,null,9,t);
   },170);
 }
+function livelli(){
+  for(const f of document.querySelectorAll('.livello')){
+    const l=document.createElement('legend'),d=el('div');l.textContent='Avvisami su';
+    for(const[v,t]of[[false,'Nera e fuoripista'],[true,'Anche rossa']]){
+      const b=el('button',v===rossa?'on':'',t);b.setAttribute('aria-pressed',v===rossa);
+      b.onclick=()=>{rossa=v;try{localStorage.setItem('avvisaRossa',v?'si':'no')}catch{}livelli()};d.append(b);
+    }
+    f.replaceChildren(l,d);
+  }
+  $('legRossa').textContent='Rossa, media: '+(rossa?'ti avviso':'nessun avviso');
+}
+livelli();
 $('bAvvia').onclick=()=>attivo?ferma():avvia();
 $('bProva').onclick=prova;
 $('bCentra').onclick=()=>{scelta=null;scheda();imposta(true);if(S.pos){V.x=S.pos[0];V.y=S.pos[1];V.s=Math.max(V.s,.32)}disegna()};
